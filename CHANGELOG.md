@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- goose as a runner, with any model including one on your own computer (`config.runner.command: "goose"`). It has the pp tools only: no web search, Gmail or browser yet.
+- Tool sets: `pp-mcp --tools everyday` (or `PP_TOOLS`) offers 7 tools instead of 69, and each skill has its own set. The default is unchanged.
+- Proof of concept: `scripts/build-package.mjs` builds one folder that installs in Claude Code, Codex and goose.
+
 ## [0.2.0] - 2026-10-15
 
 Codex and Cursor become full runners: their own tools for web, Gmail and the browser, with Open and fill, and a browser policy PP enforces itself.

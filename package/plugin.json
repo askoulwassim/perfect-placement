@@ -1,0 +1,126 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "perfect-placement",
+  "version": "0.2.0",
+  "description": "Finds roles that fit you, scores them, and drafts your applications. You submit.",
+  "author": {
+    "name": "Wassim Askoul",
+    "url": "https://github.com/askoulwassim"
+  },
+  "repository": "https://github.com/askoulwassim/perfect-placement",
+  "license": "MIT",
+  "extensions": {
+    "org.example.aiapp": {
+      "profile": "0.1",
+      "id": "io.github.askoulwassim/perfect-placement",
+      "displayName": "Perfect Placement",
+      "summary": "Your job search, run by the AI you already use, on your own computer.",
+      "support": "https://github.com/askoulwassim/perfect-placement/issues",
+      "privacyPolicyUrl": "https://example.org/perfect-placement/privacy",
+      "termsOfServiceUrl": "https://example.org/perfect-placement/terms",
+      "runs": {
+        "where": "device",
+        "assistants": ["claude", "chatgpt", "local"],
+        "platforms": ["darwin", "linux"],
+        "runtimes": {
+          "node": ">=22"
+        },
+        "limits": {
+          "claude": "Needs Cowork or Claude Code on your computer. Not in web or mobile chat.",
+          "chatgpt": "Needs the ChatGPT desktop app. Not on web or mobile.",
+          "local": "Needs an assistant that runs local tool servers, and a model that meets the needs below."
+        },
+        "offline": "Reading, scoring and drafting for saved roles. Finding new roles needs the internet."
+      },
+      "model": {
+        "driver": "assistant",
+        "usage": "heavy",
+        "needs": {
+          "toolCalling": "required",
+          "webSearch": "optional",
+          "browser": "optional",
+          "minContextTokens": 64000,
+          "toolCount": 69,
+          "overheadTokens": 11750
+        },
+        "without": {
+          "webSearch": "New roles come only from your watchlist companies.",
+          "browser": "You copy answers into the application form yourself."
+        },
+        "evals": {
+          "path": "./org.example.aiapp/evals.json",
+          "passRate": 0.9
+        }
+      },
+      "interface": {
+        "kind": "conversation",
+        "textFallback": true
+      },
+      "access": {
+        "network": [
+          {
+            "host": "boards-api.greenhouse.io",
+            "why": "Read job postings"
+          },
+          {
+            "host": "boards-api.eu.greenhouse.io",
+            "why": "Read job postings"
+          },
+          {
+            "host": "api.lever.co",
+            "why": "Read job postings"
+          },
+          {
+            "host": "api.eu.lever.co",
+            "why": "Read job postings"
+          },
+          {
+            "host": "api.ashbyhq.com",
+            "why": "Read job postings"
+          },
+          {
+            "host": "*",
+            "why": "Open the career pages you track, to check postings are still live"
+          }
+        ],
+        "files": [
+          {
+            "path": "~/.perfect-placement",
+            "mode": "write",
+            "why": "Your profile, roles and drafts"
+          }
+        ],
+        "accounts": [
+          {
+            "kind": "email",
+            "can": ["read", "draft"],
+            "required": false,
+            "providedBy": "assistant",
+            "why": "Spot replies and prepare outreach you send"
+          }
+        ],
+        "actions": [
+          {
+            "tool": "apply_mark_submitted",
+            "effect": "Records that you submitted an application",
+            "confirm": "always"
+          }
+        ]
+      },
+      "data": {
+        "storedOn": "device",
+        "folder": "~/.perfect-placement",
+        "toPublisher": [],
+        "toModel": ["Your profile", "Job postings", "Emails about your applications, if you connect email"],
+        "export": "Copy the folder: a SQLite file and Markdown",
+        "erase": "Uninstall, then confirm deleting the folder"
+      },
+      "purchase": {
+        "kind": "free"
+      },
+      "review": {
+        "demo": "Build with --demo: the server then runs on a made-up job search, offline"
+      }
+    }
+  }
+}

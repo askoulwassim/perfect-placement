@@ -17,6 +17,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2",
     "@types/node": "^22",
+    "esbuild": "0.28.2",
     "typescript": "^7",
     "vitest": "^5"
   },
