@@ -6,6 +6,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { OP_NAMES } from '@perfect-placement/contracts';
+import { runners } from '@perfect-placement/engine';
 import { type FixtureEngine, openFixtureEngine } from '@perfect-placement/engine/testing';
 import { FIXTURE_NOW, FIXTURE_ROLE_IDS } from '@perfect-placement/fixtures';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -16,10 +17,12 @@ let engine: FixtureEngine;
 let client: Client;
 const calls: Array<{ op: string; ctx: { actor: string; confidence?: unknown; runId?: string } }> = [];
 
-async function connect(toolNames?: ToolNameStyle, runId?: string, ask?: boolean) {
+async function connect(toolNames?: ToolNameStyle, runId?: string, ask?: boolean, tools?: string) {
+  const ops = runners.resolveToolSet(tools);
   const server = createPpMcpServer({
     ...(runId ? { runId } : {}),
     ...(ask ? { ask } : {}),
+    ...(ops ? { ops } : {}),
     runOp: (op, input, ctx) => {
       calls.push({ op, ctx });
       return engine.runOp(op, input, ctx);
@@ -185,6 +188,17 @@ describe('MCP server on the real engine (fixtures vault)', () => {
       .prepare(`SELECT json_extract(payload_json, '$.run_id') run_id FROM event WHERE type = 'run_finished' AND subject_id = ?`)
       .get(runId) as { run_id: string };
     expect(ev.run_id).toBe(runId);
+  });
+
+  it('a tool set limits what is listed and what can be called', async () => {
+    await client.close();
+    await connect(undefined, undefined, false, 'everyday');
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual(runners.EVERYDAY_OPS.map((op) => op.replaceAll('.', '_')).sort());
+    expect((await call('pipeline_summary')).structuredContent.status).toBe('ok');
+    calls.length = 0;
+    await expect(client.callTool({ name: 'config_update', arguments: { patch: {} } })).rejects.toThrow('unknown tool: config_update');
+    expect(calls).toEqual([]);
   });
 
   it('#39: an Ask session server (PP_ASK) queues the skill runs it starts; a plain agent server is the run', async () => {

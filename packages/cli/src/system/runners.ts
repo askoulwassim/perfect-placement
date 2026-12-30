@@ -19,6 +19,7 @@ export const RUNNER_MACHINE: Readonly<Record<runners.RunnerCommand, RunnerMachin
   claude: {},
   codex: { setup: setupBrowser, doctor: browserDoctor },
   'cursor-agent': { setup: setupBrowser, doctor: browserDoctor },
+  goose: {},
 };
 
 /** The selected runner's setup steps (none for a runner that needs nothing installed). */

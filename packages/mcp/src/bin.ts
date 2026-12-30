@@ -5,10 +5,11 @@
  *   pp-mcp --fixtures              stdio, demo: the real engine on a temp copy of the synthetic fixture vault
  *   pp-mcp --http [--port 7331]    Streamable HTTP on 127.0.0.1 at /mcp (`pp up` also mounts /mcp)
  *   --tool-names dotted            roles.list instead of the default roles_list (or PP_MCP_TOOL_NAMES)
+ *   --tools everyday               only that tool set: everyday, a skill's name, or a comma list (or PP_TOOLS; default all)
  * stdout belongs to the stdio protocol: log to stderr only.
  */
 import type { RunOp } from '@perfect-placement/contracts';
-import { openEngine, ops } from '@perfect-placement/engine';
+import { openEngine, ops, runners } from '@perfect-placement/engine';
 import { openFixtureDemo } from './engine.js';
 import { DEFAULT_TOOL_NAME_STYLE, type ToolNameStyle } from './tools.js';
 import { serveStdio, startMcpHttpServer } from './transports.js';
@@ -23,6 +24,8 @@ const value = (n: string) => {
 async function main(): Promise<void> {
   const style = (value('--tool-names') ?? process.env.PP_MCP_TOOL_NAMES ?? DEFAULT_TOOL_NAME_STYLE) as ToolNameStyle;
   if (style !== 'dotted' && style !== 'underscore') throw new Error(`--tool-names must be dotted or underscore, got ${style}`);
+
+  const toolSet = runners.resolveToolSet(value('--tools') ?? process.env.PP_TOOLS);
 
   let runOp: RunOp;
   let close: () => void;
@@ -48,7 +51,12 @@ async function main(): Promise<void> {
   process.once('SIGTERM', shutdown);
 
   if (flag('--http')) {
-    const started = await startMcpHttpServer({ runOp, toolNames: style, port: Number(value('--port') ?? 7331) });
+    const started = await startMcpHttpServer({
+      runOp,
+      toolNames: style,
+      ...(toolSet ? { ops: toolSet } : {}),
+      port: Number(value('--port') ?? 7331),
+    });
     process.stderr.write(`pp-mcp: listening on ${started.url.href}\n`);
     return;
   }
@@ -64,7 +72,7 @@ async function main(): Promise<void> {
   if (runId) process.stderr.write(`pp-mcp: run ${runId}\n`);
   // An Ask session (#39): skill runs it starts are queued headless runs.
   const ask = process.env.PP_ASK === '1';
-  await serveStdio({ runOp, toolNames: style, ...(runId ? { runId } : {}), ...(ask ? { ask } : {}) });
+  await serveStdio({ runOp, toolNames: style, ...(runId ? { runId } : {}), ...(ask ? { ask } : {}), ...(toolSet ? { ops: toolSet } : {}) });
 }
 
 main().catch((err: unknown) => {

@@ -35,7 +35,7 @@ export const COMMANDS = [
 
 const USAGE = `pp <command> [--home <PP_HOME>] [--actor agent|human|schedule]
 
-  setup    [--runner claude|codex|cursor-agent] [--yes] [--no-kev|--kev] [--model m] [--no-mcp|--mcp claude-code,codex,cursor,claude-desktop] [--no-schedules]
+  setup    [--runner claude|codex|cursor-agent|goose] [--yes] [--no-kev|--kev] [--model m] [--no-mcp|--mcp claude-code,codex,cursor,claude-desktop] [--no-schedules]
                                            vault, optional Kev, MCP; browser runtime only for Codex (safe to rerun)
   up       [--port ${DEFAULT_PORT}] [--web <dir>] [--fixtures] [--no-kev] [--kev] [--no-catch-up]
                                            API /api/ops, MCP /mcp, web / on 127.0.0.1; starts Kev if installed;

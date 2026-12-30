@@ -37,6 +37,8 @@ export interface PpMcpServerOptions {
    * to `source: "ask"` (#81: the answer shows as Saved from Ask and merges into the role's Answers).
    */
   ask?: boolean;
+  /** Offer only these ops (PP_TOOLS / --tools, `resolveToolSet`); any other tool does not exist here. Default: every op. */
+  ops?: readonly OpName[];
 }
 
 const INSTRUCTIONS = [
@@ -63,8 +65,8 @@ export function createPpMcpServer(options: PpMcpServerOptions): McpServer {
   );
 
   // ---------------------------------------------------------------- tools
-  const tools = buildTools(style);
-  const byName = toolNameMap(style);
+  const tools = buildTools(style, options.ops);
+  const byName = toolNameMap(style, options.ops);
   mcp.server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
   mcp.server.setRequestHandler(CallToolRequestSchema, async (req) => {
     const op = byName.get(req.params.name);

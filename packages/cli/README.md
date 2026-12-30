@@ -3,7 +3,7 @@
 Thin: every command goes through the engine (`openEngine({ home, services })`; `Io.services` overrides the engine services, tests pass no-network fakes).
 
 ```
-pp setup   [--runner claude|codex|cursor-agent] [--yes] [--no-kev|--kev] [--model m] [--no-mcp|--mcp claude-code,codex,cursor,claude-desktop] [--no-schedules]
+pp setup   [--runner claude|codex|cursor-agent|goose] [--yes] [--no-kev|--kev] [--model m] [--no-mcp|--mcp claude-code,codex,cursor,claude-desktop] [--no-schedules]
 pp kev     install [--model m] [--yes] | start [--model m] [--wait [--timeout s]] | stop | status
 pp up      [--port 5177] [--web <dir>|none] [--fixtures] [--no-kev] [--kev] [--tool-names dotted] [--no-catch-up]
 pp init                                       new vault + default config.json (refuses an existing or git-tracked dir)

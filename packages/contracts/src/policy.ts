@@ -103,7 +103,7 @@ export const BackendsConfig = z.object({
 });
 
 /** Headless agent runner that `runs.start` launches (wave1-decisions #9). */
-export const RUNNER_COMMANDS = ['claude', 'codex', 'cursor-agent'] as const;
+export const RUNNER_COMMANDS = ['claude', 'codex', 'cursor-agent', 'goose'] as const;
 export const RunnerConfig = z.object({ command: z.enum(RUNNER_COMMANDS), args: z.array(z.string()).optional() });
 export type RunnerConfig = z.infer<typeof RunnerConfig>;
 

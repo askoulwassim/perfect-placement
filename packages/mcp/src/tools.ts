@@ -47,9 +47,9 @@ export function toolNameFor(op: OpName, style: ToolNameStyle = DEFAULT_TOOL_NAME
 }
 
 /** Tool name -> op name, built from the registry. Throws if a style would collide. */
-export function toolNameMap(style: ToolNameStyle = DEFAULT_TOOL_NAME_STYLE): Map<string, OpName> {
+export function toolNameMap(style: ToolNameStyle = DEFAULT_TOOL_NAME_STYLE, ops: readonly OpName[] = OP_NAMES): Map<string, OpName> {
   const map = new Map<string, OpName>();
-  for (const op of OP_NAMES) {
+  for (const op of ops) {
     const name = toolNameFor(op, style);
     if (map.has(name)) throw new Error(`tool name collision: ${name} (${map.get(name)} and ${op})`);
     map.set(name, op);
@@ -113,8 +113,8 @@ export function buildTool(op: OpName, style: ToolNameStyle = DEFAULT_TOOL_NAME_S
 }
 
 /** One tool per op, in registry order. */
-export function buildTools(style: ToolNameStyle = DEFAULT_TOOL_NAME_STYLE): Tool[] {
-  return OP_NAMES.map((op) => buildTool(op, style));
+export function buildTools(style: ToolNameStyle = DEFAULT_TOOL_NAME_STYLE, ops: readonly OpName[] = OP_NAMES): Tool[] {
+  return ops.map((op) => buildTool(op, style));
 }
 
 /** Render an `OpOutcome` as an MCP tool result. All three variants are passed through unchanged in `structuredContent`. */
