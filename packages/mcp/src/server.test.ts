@@ -201,6 +201,12 @@ describe('MCP server on the real engine (fixtures vault)', () => {
     expect(calls).toEqual([]);
   });
 
+  it('a guessed profile version is answered with how to get the current one', async () => {
+    const out = await call('profile_get', { version_id: 'latest' });
+    expect(out.isError).toBe(true);
+    expect(out.content[0]?.text).toContain('without version_id');
+  });
+
   it('#39: an Ask session server (PP_ASK) queues the skill runs it starts; a plain agent server is the run', async () => {
     await client.close();
     await connect(undefined, undefined, true);

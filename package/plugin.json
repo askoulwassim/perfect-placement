@@ -30,7 +30,12 @@
           "chatgpt": "Needs the ChatGPT desktop app. Not on web or mobile.",
           "local": "Needs an assistant that runs local tool servers, and a model that meets the needs below."
         },
-        "offline": "Reading, scoring and drafting for saved roles. Finding new roles needs the internet."
+        "offline": "Reading, scoring and drafting for saved roles. Finding new roles needs the internet.",
+        "architectures": ["arm64", "x64"],
+        "sizeMb": {
+          "download": 10,
+          "installed": 26
+        }
       },
       "model": {
         "driver": "assistant",
@@ -41,7 +46,7 @@
           "browser": "optional",
           "minContextTokens": 64000,
           "toolCount": 69,
-          "overheadTokens": 11750
+          "overheadTokens": 16300
         },
         "without": {
           "webSearch": "New roles come only from your watchlist companies.",
@@ -50,6 +55,13 @@
         "evals": {
           "path": "./org.example.aiapp/evals.json",
           "passRate": 0.9
+        },
+        "needsByAssistant": {
+          "local": {
+            "minContextTokens": 16384,
+            "toolCount": 7,
+            "overheadTokens": 1600
+          }
         }
       },
       "interface": {

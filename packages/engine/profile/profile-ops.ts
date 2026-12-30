@@ -70,7 +70,12 @@ function requireCurrent(deps: ProfileDeps): ProfileVersion {
 
 export function profileGet(deps: ProfileDeps, input: OpInput<'profile.get'>): OpOutput<'profile.get'> {
   const version = input.version_id ? getVersion(deps.repos, input.version_id) : getCurrentVersion(deps.repos);
-  if (!version) throw new OpError('not_found', input.version_id ? `version ${input.version_id} not found` : 'no profile yet');
+  if (!version)
+    // Small models guess "latest" or "1" and repeat it: say what to do instead.
+    throw new OpError(
+      'not_found',
+      input.version_id ? `version ${input.version_id} not found; call again without version_id for the current profile` : 'no profile yet',
+    );
   return { version, components: getComponents(deps.repos, version.id), pending_diffs: listDiffs(deps.repos, 'pending') };
 }
 
